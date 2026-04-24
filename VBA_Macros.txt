@@ -1,0 +1,186 @@
+==============================================================
+  BIKE SHARING DEMAND ANALYSIS — VBA MACROS
+  NextHikes IT Solutions | Submission: 25th May 2026
+==============================================================
+
+HOW TO USE:
+1. Open your Excel file (Bike_Analysis_Project_Complete.xlsx)
+2. Press Alt + F11 to open the VBA Editor
+3. Go to Insert → Module
+4. Paste ALL code below into the module
+5. Close VBA Editor
+6. Save As → Excel Macro-Enabled Workbook (.xlsm)
+7. To run a macro: Developer tab → Macros → select name → Run
+   (OR press Alt+F8 and select the macro)
+
+==============================================================
+'  MACRO 1: Auto_CleanData
+'  PURPOSE: Removes zero-rental and blank rows from Raw_Data
+'  HOW TO RUN: Alt+F8 → Auto_CleanData → Run
+==============================================================
+
+Sub Auto_CleanData()
+    Dim ws As Worksheet
+    Dim lastRow As Long
+    Dim i As Long
+    Dim deletedCount As Long
+    
+    ' Target the Raw_Data sheet
+    On Error Resume Next
+    Set ws = ThisWorkbook.Sheets("Raw_Data")
+    On Error GoTo 0
+    
+    If ws Is Nothing Then
+        MsgBox "Sheet 'Raw_Data' not found. Please check sheet name.", vbExclamation
+        Exit Sub
+    End If
+    
+    lastRow = ws.Cells(ws.Rows.Count, "A").End(xlUp).Row
+    deletedCount = 0
+    
+    ' Loop backwards to safely delete rows
+    ' Column Q = Total Rentals (cnt)
+    For i = lastRow To 2 Step -1
+        If ws.Cells(i, 17).Value = 0 Or IsEmpty(ws.Cells(i, 17).Value) Then
+            ws.Rows(i).Delete
+            deletedCount = deletedCount + 1
+        End If
+    Next i
+    
+    MsgBox "Data cleaning complete!" & vbCrLf & _
+           deletedCount & " zero-rental/blank rows removed.", vbInformation, "Auto Clean"
+End Sub
+
+
+==============================================================
+'  MACRO 2: GenerateSummaryReport
+'  PURPOSE: Creates an AutoReport sheet with hour-by-hour
+'           AVERAGEIF and SUMIF summaries from Cleaned_Data
+'  HOW TO RUN: Alt+F8 → GenerateSummaryReport → Run
+==============================================================
+
+Sub GenerateSummaryReport()
+    Dim wsReport As Worksheet
+    Dim i As Integer
+    
+    ' Delete old AutoReport sheet if it exists
+    On Error Resume Next
+    Application.DisplayAlerts = False
+    ThisWorkbook.Sheets("AutoReport").Delete
+    Application.DisplayAlerts = True
+    On Error GoTo 0
+    
+    ' Create new AutoReport sheet at the end
+    Set wsReport = ThisWorkbook.Sheets.Add( _
+        After:=ThisWorkbook.Sheets(ThisWorkbook.Sheets.Count))
+    wsReport.Name = "AutoReport"
+    
+    ' ---- HEADER ROW ----
+    With wsReport
+        .Cells(1, 1).Value = "Bike Sharing - Auto Summary Report"
+        .Cells(1, 1).Font.Bold = True
+        .Cells(1, 1).Font.Size = 14
+        
+        .Cells(3, 1).Value = "Hour of Day"
+        .Cells(3, 2).Value = "Avg Rentals/Hr"
+        .Cells(3, 3).Value = "Total Rentals"
+        .Cells(3, 4).Value = "Count of Records"
+        
+        ' Bold headers
+        .Range("A3:D3").Font.Bold = True
+        .Range("A3:D3").Interior.Color = RGB(68, 114, 196)
+        .Range("A3:D3").Font.Color = RGB(255, 255, 255)
+        
+        ' ---- DATA ROWS (Hours 0-23) ----
+        For i = 0 To 23
+            .Cells(i + 4, 1).Value = i
+            ' AVERAGEIF: average total rentals for this hour
+            .Cells(i + 4, 2).Formula = _
+                "=IFERROR(AVERAGEIF(Cleaned_Data!G:G," & i & ",Cleaned_Data!Q:Q),0)"
+            ' SUMIF: total rentals for this hour
+            .Cells(i + 4, 3).Formula = _
+                "=IFERROR(SUMIF(Cleaned_Data!G:G," & i & ",Cleaned_Data!Q:Q),0)"
+            ' COUNTIF: number of records for this hour
+            .Cells(i + 4, 4).Formula = _
+                "=IFERROR(COUNTIF(Cleaned_Data!G:G," & i & "),0)"
+        Next i
+        
+        ' ---- TOTALS ROW ----
+        .Cells(28, 1).Value = "TOTAL"
+        .Cells(28, 1).Font.Bold = True
+        .Cells(28, 3).Formula = "=SUM(C4:C27)"
+        .Cells(28, 3).Font.Bold = True
+        .Cells(28, 4).Formula = "=SUM(D4:D27)"
+        .Cells(28, 4).Font.Bold = True
+        
+        ' Auto-fit columns
+        .Columns("A:D").AutoFit
+    End With
+    
+    MsgBox "AutoReport generated successfully!" & vbCrLf & _
+           "Sheet 'AutoReport' has been created with hour-by-hour summaries.", _
+           vbInformation, "Report Done"
+End Sub
+
+
+==============================================================
+'  MACRO 3: ApplyConditionalFormatting
+'  PURPOSE: Applies green/red color fills to Total Rentals
+'           column in Cleaned_Data based on demand thresholds
+'  HOW TO RUN: Alt+F8 → ApplyConditionalFormatting → Run
+==============================================================
+
+Sub ApplyConditionalFormatting()
+    Dim ws As Worksheet
+    Dim lastRow As Long
+    Dim rng As Range
+    
+    ' Target Cleaned_Data sheet
+    On Error Resume Next
+    Set ws = ThisWorkbook.Sheets("Cleaned_Data")
+    On Error GoTo 0
+    
+    If ws Is Nothing Then
+        MsgBox "Sheet 'Cleaned_Data' not found. Please check sheet name.", vbExclamation
+        Exit Sub
+    End If
+    
+    ' Column Q = Total Rentals (cnt)
+    lastRow = ws.Cells(ws.Rows.Count, "Q").End(xlUp).Row
+    Set rng = ws.Range("Q2:Q" & lastRow)
+    
+    ' Clear any existing conditional formatting on this range
+    rng.FormatConditions.Delete
+    
+    ' ---- Rule 1: HIGH DEMAND (>200 rentals) → Light Green ----
+    With rng.FormatConditions.Add( _
+        Type:=xlCellValue, Operator:=xlGreater, Formula1:=200)
+        .Interior.Color = RGB(144, 238, 144)   ' Light green
+        .Font.Color = RGB(0, 100, 0)            ' Dark green text
+    End With
+    
+    ' ---- Rule 2: MODERATE DEMAND (100-200) → Light Yellow ----
+    With rng.FormatConditions.Add( _
+        Type:=xlCellValue, Operator:=xlBetween, Formula1:=100, Formula2:=200)
+        .Interior.Color = RGB(255, 255, 153)   ' Light yellow
+    End With
+    
+    ' ---- Rule 3: LOW DEMAND (<100 rentals) → Light Red ----
+    With rng.FormatConditions.Add( _
+        Type:=xlCellValue, Operator:=xlLess, Formula1:=100)
+        .Interior.Color = RGB(255, 182, 193)   ' Light red/pink
+        .Font.Color = RGB(139, 0, 0)            ' Dark red text
+    End With
+    
+    MsgBox "Conditional formatting applied!" & vbCrLf & _
+           "Green = >200 rentals (High)" & vbCrLf & _
+           "Yellow = 100-200 rentals (Moderate)" & vbCrLf & _
+           "Red = <100 rentals (Low)", _
+           vbInformation, "Formatting Applied"
+End Sub
+
+
+==============================================================
+'  END OF VBA MACROS
+'  Save workbook as .xlsm (macro-enabled) before running.
+==============================================================
