@@ -1,9 +1,9 @@
-# 🚲 Bike Sharing Demand Analysis
-**NextHikes IT Solutions | Submitted: 25th May 2026**
+#   Bike Sharing Demand Analysis
+**  NextHikes IT Solutions | Submitted: 25th May 2026**
 
 ---
 
-## 📌 Project Overview
+##  Project Overview
 
 This project analyzes bike-sharing data to understand how **weather conditions**, **time of day**, **holidays**, and **user types** affect bike rental demand. Using Microsoft Excel, the project covers data cleaning, merging, visualization, advanced analysis, and full automation via VBA macros.
 
@@ -11,7 +11,7 @@ This project analyzes bike-sharing data to understand how **weather conditions**
 
 ---
 
-## 📁 Repository Structure
+##  Repository Structure
 
 ```
 bike-sharing-demand-analysis/
@@ -35,7 +35,7 @@ bike-sharing-demand-analysis/
 
 ---
 
-## 📊 Project Tasks Completed
+##  Project Tasks Completed
 
 ### 1. Excel Foundations & Data Handling
 - Navigated Excel interface with shortcuts
@@ -79,7 +79,7 @@ Three macros were written and tested (see `VBA_Macros.txt`):
 
 ---
 
-## 🤖 VBA Macros — Quick Reference
+##  VBA Macros — Quick Reference
 
 ### How to Run
 1. Open `Excel_Macro-Enabled_Workbook_xlsm.xlsm`
@@ -105,7 +105,7 @@ Applies color-coded formatting to the `Total Rentals` column in `Cleaned_Data`:
 
 ---
 
-## 📈 Key Findings
+##  Key Findings
 
 - **Peak rental hours:** 8 AM and 5–6 PM (commuter patterns)
 - **Weather impact:** Clear weather drives 3× more rentals than rainy conditions
@@ -115,7 +115,7 @@ Applies color-coded formatting to the `Total Rentals` column in `Cleaned_Data`:
 
 ---
 
-## ⚙️ How to Use This Project
+##  How to Use This Project
 
 1. **Download** all files from this repository
 2. **Open** `Excel_Macro-Enabled_Workbook_xlsm.xlsm` in Microsoft Excel
@@ -124,11 +124,11 @@ Applies color-coded formatting to the `Total Rentals` column in `Cleaned_Data`:
 5. View the **Dashboard** sheet for interactive visualizations
 6. Read `Bike_Analysis_Summary.docx` for full methodology and recommendations
 
-> ⚠️ **Note:** The workbook must be saved as `.xlsm` (macro-enabled) for VBA to work. If you see `.xlsx`, re-save via *File → Save As → Excel Macro-Enabled Workbook (.xlsm)*.
+>  **Note:** The workbook must be saved as `.xlsm` (macro-enabled) for VBA to work. If you see `.xlsx`, re-save via *File → Save As → Excel Macro-Enabled Workbook (.xlsm)*.
 
 ---
 
-## 🗂️ Dataset Description
+##  Dataset Description
 
 | Column | Description |
 |--------|-------------|
@@ -148,7 +148,7 @@ Applies color-coded formatting to the `Total Rentals` column in `Cleaned_Data`:
 
 ---
 
-## 🛠️ Tools & Technologies
+##  Tools & Technologies
 
 ![Excel](https://img.shields.io/badge/Microsoft_Excel-217346?style=flat&logo=microsoft-excel&logoColor=white)
 ![VBA](https://img.shields.io/badge/VBA-Automation-blue)
@@ -161,13 +161,13 @@ Applies color-coded formatting to the `Total Rentals` column in `Cleaned_Data`:
 
 ---
 
-## 👤 Author
+##  Author
 
 **NextHikes IT Solutions**
 Submission Deadline: **25th May 2026**
 
 ---
 
-## 📄 License
+##  License
 
 This project is submitted as part of an academic/training program. All rights reserved © NextHikes IT Solutions 2026.
